@@ -206,6 +206,7 @@ function playBirthdaySong() {
 // ----- background music -----
 const bgMusic = new Audio(MUSIC.file);
 bgMusic.loop = true;
+bgMusic.preload = 'auto';
 bgMusic.volume = MUSIC.volume;
 let musicMuted = localStorage.getItem('musicMuted') === '1';
 let musicFadeTimer = null;
@@ -702,8 +703,20 @@ function bindButton(id, fn) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    ['click', 'touchstart', 'keydown'].forEach(ev =>
-        document.addEventListener(ev, () => { enableAudio(); startMusic(); }, { once: true }));
+    // Try to start music right away. Browsers usually block sound until the
+    // first tap, so we also keep trying on every tap/key until it plays.
+    startMusic();
+    const unlock = (e) => {
+        enableAudio();
+        if (e.target && e.target.id === 'muteBtn') return; // the button handles itself
+        startMusic();
+        if (!bgMusic.paused || musicMuted) {
+            ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev =>
+                document.removeEventListener(ev, unlock, true));
+        }
+    };
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev =>
+        document.addEventListener(ev, unlock, true));
 
     updateMuteButton();
     const muteBtn = document.getElementById('muteBtn');

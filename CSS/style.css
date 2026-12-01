@@ -35,20 +35,34 @@ body, html {
     overscroll-behavior: none;
 }
 
-/* little stars in the background */
+/* slowly moving aurora colors */
 body::before {
     content: '';
     position: fixed;
-    inset: 0;
+    inset: -20%;
     pointer-events: none;
-    background-image:
-        radial-gradient(2px 2px at 12% 18%, #fff8 50%, transparent 51%),
-        radial-gradient(2px 2px at 78% 12%, #fff9 50%, transparent 51%),
-        radial-gradient(2px 2px at 88% 64%, #fff6 50%, transparent 51%),
-        radial-gradient(2px 2px at 22% 82%, #fff7 50%, transparent 51%),
-        radial-gradient(3px 3px at 52% 6%, #ffd6ee 50%, transparent 51%),
-        radial-gradient(2px 2px at 6% 52%, #cfe9ff 50%, transparent 51%),
-        radial-gradient(2px 2px at 64% 92%, #fff6 50%, transparent 51%);
+    background:
+        radial-gradient(40% 35% at 20% 25%, rgba(180, 147, 255, 0.35), transparent 70%),
+        radial-gradient(35% 30% at 80% 20%, rgba(126, 200, 255, 0.28), transparent 70%),
+        radial-gradient(40% 35% at 70% 85%, rgba(255, 158, 207, 0.25), transparent 70%),
+        radial-gradient(30% 30% at 15% 80%, rgba(126, 200, 255, 0.18), transparent 70%);
+    filter: blur(20px);
+    animation: aurora 18s ease-in-out infinite alternate;
+}
+
+@keyframes aurora {
+    0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+    50%  { transform: translate(4%, -3%) rotate(8deg) scale(1.08); }
+    100% { transform: translate(-4%, 3%) rotate(-6deg) scale(1); }
+}
+
+#bgCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 0;
 }
 
 .game-container {
@@ -61,6 +75,7 @@ body::before {
     padding: 15px;
     gap: 20px;
     position: relative;
+    z-index: 1;
 }
 
 /* ===== SCREEN ===== */

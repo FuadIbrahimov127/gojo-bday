@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Ad Günün Mübarək · Pixel Gojo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./CSS/style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Screen -->
+        <div class="screen-border">
+            <div class="screen-label">HAPPY B-DAY</div>
+            <button class="mute-btn" id="muteBtn" aria-label="Musiqi">🎵</button>
+            <canvas id="gameCanvas" width="512" height="512"></canvas>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-panel">
+            <div class="dpad-wrapper">
+                <div class="dpad">
+                    <button class="dpad-btn" id="dpadUp">▲</button>
+                    <div class="dpad-middle">
+                        <button class="dpad-btn" id="dpadLeft">◀</button>
+                        <div class="dpad-center"></div>
+                        <button class="dpad-btn" id="dpadRight">▶</button>
+                    </div>
+                    <button class="dpad-btn" id="dpadDown">▼</button>
+                </div>
+            </div>
+
+            <!-- Action button (∞ = Gojo's Infinity) -->
+            <div class="ab-wrapper">
+                <div class="a-button-only">
+                    <button class="a-btn" id="btnA" aria-label="Action">∞</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup -->
+    <div id="popupContainer" class="popup-container hidden">
+        <div class="popup-content">
+            <button class="popup-close" id="popupClose" aria-label="Bağla">✕</button>
+            <div class="popup-avatar">
+                <div id="popupImage" class="popup-image"></div>
+            </div>
+            <h2 class="popup-title" id="popupTitle">Message</h2>
+            <div class="popup-text" id="popupText"></div>
+            <button class="popup-ok" id="popupOk">OK</button>
+        </div>
+    </div>
+
+    <!-- Confetti overlay -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <script src="./Script/script.js"></script>
+</body>
+</html>

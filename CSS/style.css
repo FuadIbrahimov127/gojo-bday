@@ -1,0 +1,537 @@
+/* ===== BIRTHDAY GAME BOY · GOJO PASTEL THEME =====
+   Change the whole look from these variables. */
+:root {
+    --bg-top: #1b1838;        /* night sky (page background) */
+    --bg-bottom: #3a2f6b;
+    --shell: #ece4f8;         /* console body (lavender) */
+    --shell-light: #ffffff;
+    --shell-shadow: #b9a8db;
+    --shell-dark: #6c5aa3;
+    --bezel: #2c2650;         /* frame around the screen */
+    --ink: #2c2650;           /* dark text */
+    --pink: #ff9ecf;
+    --sky: #7ec8ff;           /* Gojo's eyes blue */
+    --lilac: #b493ff;
+    --cream: #fff7ee;
+    --pixel-font: 'Press Start 2P', 'Courier New', monospace;
+}
+
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+}
+
+body, html {
+    background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    position: fixed;
+    font-family: 'Courier New', monospace;
+    image-rendering: pixelated;
+    overscroll-behavior: none;
+}
+
+/* little stars in the background */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(2px 2px at 12% 18%, #fff8 50%, transparent 51%),
+        radial-gradient(2px 2px at 78% 12%, #fff9 50%, transparent 51%),
+        radial-gradient(2px 2px at 88% 64%, #fff6 50%, transparent 51%),
+        radial-gradient(2px 2px at 22% 82%, #fff7 50%, transparent 51%),
+        radial-gradient(3px 3px at 52% 6%, #ffd6ee 50%, transparent 51%),
+        radial-gradient(2px 2px at 6% 52%, #cfe9ff 50%, transparent 51%),
+        radial-gradient(2px 2px at 64% 92%, #fff6 50%, transparent 51%);
+}
+
+.game-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    gap: 20px;
+    position: relative;
+}
+
+/* ===== SCREEN ===== */
+.screen-border {
+    position: relative;
+    background: var(--shell);
+    padding: 18px 20px 20px 20px;
+    border-radius: 28px 28px 44px 28px;
+    border: 4px solid var(--shell-dark);
+    box-shadow:
+        inset -4px -4px 0 var(--shell-shadow),
+        inset 4px 4px 0 var(--shell-light),
+        0 10px 0 var(--shell-dark),
+        0 18px 40px #0007;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+canvas#gameCanvas {
+    display: block;
+    width: min(75vw, 62vh, 450px);
+    height: min(75vw, 62vh, 450px);
+    aspect-ratio: 1/1;
+    outline: none;
+    touch-action: none;
+    image-rendering: pixelated;
+    border: 8px solid var(--bezel);
+    border-radius: 6px;
+    box-shadow: 0 0 0 3px var(--shell-dark);
+    margin: 0 auto;
+}
+
+.screen-label {
+    font-family: var(--pixel-font);
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    text-align: center;
+    background: linear-gradient(90deg, var(--pink), var(--lilac), var(--sky));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(2px 2px 0 var(--shell-dark));
+}
+
+/* music on/off button (top-right of the screen frame) */
+.mute-btn {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: var(--shell-shadow);
+    box-shadow: inset 0 0 0 2px var(--shell-dark), 0 2px 0 var(--shell-dark);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+.mute-btn:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--shell-dark); }
+.mute-btn.muted { opacity: 0.6; }
+
+/* ===== CONTROLS ===== */
+.controls-panel {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 550px;
+    background: var(--shell);
+    padding: 20px 30px;
+    border-radius: 60px 60px 80px 80px;
+    border: 4px solid var(--shell-dark);
+    box-shadow:
+        inset -4px -4px 0 var(--shell-shadow),
+        inset 4px 4px 0 var(--shell-light),
+        0 10px 0 var(--shell-dark),
+        0 18px 40px #0007;
+    margin: 0 auto;
+}
+
+/* D-PAD */
+.dpad-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.dpad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: var(--shell-shadow);
+    padding: 12px;
+    border-radius: 30px;
+    box-shadow: inset 0 0 0 3px var(--shell-dark);
+}
+
+.dpad-middle {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.dpad-center {
+    width: 20px;
+    height: 20px;
+    background: var(--bezel);
+    border-radius: 50%;
+}
+
+.dpad-btn {
+    background: var(--bezel);
+    border: none;
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cream);
+    font-size: 2rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 6px 0 #15122b;
+    transition: all 0.03s linear;
+    position: relative;
+    overflow: hidden;
+}
+
+.dpad-btn.pressed {
+    transform: translateY(6px);
+    box-shadow: 0 0 0 #15122b;
+    color: var(--sky);
+}
+
+.dpad-btn::after,
+.a-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.6);
+    opacity: 0;
+    border-radius: 100%;
+    transform: scale(1, 1) translate(-50%, -50%);
+    transform-origin: 50% 50%;
+}
+
+.dpad-btn.pressed::after,
+.a-btn.pressed::after {
+    animation: ripple 0.25s ease-out;
+}
+
+@keyframes ripple {
+    0%   { transform: scale(0, 0) translate(-50%, -50%); opacity: 0.6; }
+    100% { transform: scale(20, 20) translate(-50%, -50%); opacity: 0; }
+}
+
+#dpadUp    { border-radius: 25px 25px 8px 8px; }
+#dpadDown  { border-radius: 8px 8px 25px 25px; }
+#dpadLeft  { border-radius: 25px 8px 8px 25px; }
+#dpadRight { border-radius: 8px 25px 25px 8px; }
+
+/* ACTION BUTTON (∞) */
+.ab-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.a-button-only {
+    display: flex;
+    background: var(--shell-shadow);
+    padding: 15px 25px;
+    border-radius: 60px;
+    box-shadow: inset 0 0 0 3px var(--shell-dark);
+}
+
+.a-btn {
+    border: none;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+    line-height: 1;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: all 0.03s linear;
+    background: radial-gradient(circle at 35% 30%, #c9ecff, var(--sky) 45%, var(--lilac));
+    color: white;
+    text-shadow: 2px 2px 0 var(--shell-dark);
+    box-shadow: 0 7px 0 var(--shell-dark), 0 0 18px #7ec8ff88;
+    position: relative;
+    overflow: hidden;
+    animation: infinityGlow 2.4s ease-in-out infinite;
+}
+
+.a-btn.pressed {
+    transform: translateY(7px);
+    box-shadow: 0 0 0 var(--shell-dark), 0 0 30px #b493ffcc;
+}
+
+@keyframes infinityGlow {
+    0%, 100% { filter: brightness(1); }
+    50%      { filter: brightness(1.12); }
+}
+
+/* ===== LANDSCAPE ===== */
+@media (orientation: landscape) {
+    .game-container { flex-direction: row; gap: 30px; }
+    canvas#gameCanvas {
+        width: min(60vw, 70vh, 450px);
+        height: min(60vw, 70vh, 450px);
+    }
+    .controls-panel {
+        flex-direction: column;
+        width: auto;
+        padding: 25px 15px;
+        gap: 30px;
+    }
+    .dpad-wrapper, .ab-wrapper { justify-content: center; }
+}
+
+/* ===== SMALL PHONES ===== */
+@media (max-width: 450px) {
+    .controls-panel { padding: 15px 20px; }
+    .dpad-btn { width: 55px; height: 55px; font-size: 1.7rem; }
+    .a-btn { width: 64px; height: 64px; font-size: 2.1rem; }
+    .a-button-only { padding: 12px 18px; }
+    .screen-label { font-size: 0.7rem; }
+}
+
+/* ===== POPUP ===== */
+.popup-container {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 40%, rgba(80, 60, 150, 0.55), rgba(15, 12, 35, 0.85));
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1000;
+    animation: fadeIn 0.2s ease;
+}
+
+.popup-container.hidden { display: none; }
+
+.popup-content {
+    position: relative;
+    width: 340px;
+    max-width: 100%;
+    margin-top: 60px; /* room for the avatar sticking out on top */
+    padding: 72px 22px 22px;
+    background:
+        radial-gradient(circle at 15% 0%, #ffe3f1 0, transparent 45%),
+        radial-gradient(circle at 85% 0%, #dcefff 0, transparent 45%),
+        #fffaf6;
+    border-radius: 28px;
+    border: 3px solid #fff;
+    box-shadow:
+        0 0 0 3px var(--lilac),
+        0 12px 0 -2px var(--shell-dark),
+        0 25px 60px rgba(0, 0, 0, 0.45);
+    font-family: 'Nunito', system-ui, sans-serif;
+    text-align: center;
+    animation: popIn 0.35s cubic-bezier(.2, 1.4, .5, 1);
+}
+
+/* round picture that sticks out of the card */
+.popup-avatar {
+    position: absolute;
+    top: -62px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #ffd6ec, #e3d6ff 50%, #cdeaff);
+    border: 4px solid #fff;
+    box-shadow: 0 0 0 3px var(--lilac), 0 8px 20px rgba(108, 90, 163, 0.35);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.popup-image {
+    width: 70px;
+    height: 70px;
+    image-rendering: pixelated;
+}
+
+.popup-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: #f1eafd;
+    color: var(--shell-dark);
+    font-size: 0.95rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+}
+
+.popup-close:hover  { background: #e4d8fb; }
+.popup-close:active { transform: scale(0.9); }
+
+.popup-title {
+    margin: 0 0 14px;
+    font-size: 1.35rem;
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: 0.3px;
+    color: #5b45b0;
+    text-shadow: 0 2px 0 #f3d9ec;
+}
+
+.popup-text {
+    position: relative;
+    max-height: 42vh;
+    overflow-y: auto;
+    padding: 14px 16px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.55;
+    color: #3a3366;
+    background: #f4eeff;
+    border-radius: 18px;
+    white-space: pre-line;
+    text-align: center;
+    scrollbar-width: thin;
+    scrollbar-color: var(--lilac) transparent;
+}
+
+.popup-text::-webkit-scrollbar { width: 6px; }
+.popup-text::-webkit-scrollbar-thumb { background: var(--lilac); border-radius: 6px; }
+
+/* intro steps */
+.popup-steps {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    white-space: normal;
+}
+
+.popup-steps li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.popup-steps .step-icon {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    background: #fff;
+    box-shadow: 0 2px 0 #e2d6fb;
+}
+
+.popup-steps li:nth-child(3n+1) .step-icon { background: #ffe3f1; }
+.popup-steps li:nth-child(3n+2) .step-icon { background: #dcefff; }
+.popup-steps li:nth-child(3n+3) .step-icon { background: #ece3ff; }
+
+.popup-hint {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: #8a80b5;
+    text-align: center;
+}
+
+.popup-ok {
+    margin-top: 18px;
+    min-width: 150px;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff9ecf, #b493ff, #7ec8ff);
+    color: #fff;
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--shell-dark), 0 10px 20px rgba(180, 147, 255, 0.4);
+    text-shadow: 0 1px 2px rgba(60, 40, 120, 0.35);
+    transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.popup-ok:active {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 var(--shell-dark), 0 4px 10px rgba(180, 147, 255, 0.3);
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn {
+    from { transform: scale(0.8) translateY(20px); opacity: 0; }
+    to   { transform: scale(1) translateY(0);     opacity: 1; }
+}
+
+/* ===== POPUP PICTURES ===== */
+.popup-image.heart {
+    align-self: center;
+    width: 64px;
+    height: 64px;
+    clip-path: polygon(50% 15%, 61% 8%, 75% 8%, 85% 15%, 92% 30%, 92% 45%, 85% 60%,
+        70% 75%, 50% 92%, 30% 75%, 15% 60%, 8% 45%, 8% 30%, 15% 15%, 25% 8%, 39% 8%);
+    animation: beat 1.2s ease-in-out infinite;
+}
+.popup-image.pink-heart  { background: linear-gradient(135deg, #ffd1ea, var(--pink)); }
+.popup-image.blue-heart  { background: linear-gradient(135deg, #d9f1ff, var(--sky)); }
+.popup-image.lilac-heart { background: linear-gradient(135deg, #e6dbff, var(--lilac)); }
+
+@keyframes beat {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.08); }
+}
+
+.popup-image.gojo-image,
+.popup-image.cake-image {
+    /* exactly 2x the pixel-art size, so pixels stay sharp */
+    width: 108px;
+    height: 105px;
+    margin-bottom: -4px;
+    background: url('../assets/gojo.png') center / 108px 105px no-repeat;
+    image-rendering: pixelated;
+}
+
+.popup-image.cake-image {
+    transform-origin: bottom center;
+    animation: beat 1s ease-in-out infinite;
+}
+
+/* ===== CONFETTI OVERLAY ===== */
+#confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 2000;
+}
+
+/* ===== SAFE AREA ===== */
+@supports (padding: max(0px)) {
+    .game-container {
+        padding-left: max(15px, env(safe-area-inset-left));
+        padding-right: max(15px, env(safe-area-inset-right));
+        padding-bottom: max(15px, env(safe-area-inset-bottom));
+        padding-top: max(15px, env(safe-area-inset-top));
+    }
+}
